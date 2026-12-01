@@ -1,0 +1,11 @@
+{
+  "name": "heavycare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HeavyCare – Heavy Vehicle Workshop and Maintenance Management System (static, LocalStorage)",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "start": "npx --yes serve -l 5173 ."
+  },
+  "license": "UNLICENSED"
+}
