@@ -108,10 +108,36 @@
 
   let state = null;
 
-  function save() {
-    root.localStorage.setItem(KEY, JSON.stringify(state));
+   const API = '/api/state';
+
+  // Backend-la irundhu data edukkum. init() sync-ah irukanum, adhanaala sync request.
+  function serverGet() {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', API, false);
+      xhr.send();
+      if (xhr.status !== 200) return undefined;
+      return JSON.parse(xhr.responseText); // server-la data illa na null
+    } catch (e) {
+      return undefined; // backend off-la irundha localStorage use aagum
+    }
   }
 
+  // Data-va backend-ku anuppum. Fail aanaalum app-ku effect illa.
+  function serverPut(data) {
+    try {
+      fetch(API, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function save() {
+    root.localStorage.setItem(KEY, JSON.stringify(state));
+    serverPut(state);
+  }
   function normalise(s) {
     const out = { ...s };
     COLLECTIONS.forEach(c => { if (!Array.isArray(out[c])) out[c] = []; });
@@ -122,9 +148,11 @@
     return out;
   }
 
-  function init() {
+    function init() {
     let loaded = null;
     try { loaded = JSON.parse(root.localStorage.getItem(KEY) || 'null'); } catch (e) { loaded = null; }
+    const fromServer = serverGet();
+    if (fromServer && typeof fromServer === 'object' && fromServer.settings) loaded = fromServer;
     state = loaded ? normalise(loaded) : seed();
     save();
   }
